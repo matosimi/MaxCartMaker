@@ -1,0 +1,36 @@
+# Bank Manifest File for MatoSimiMaxCartMaker
+# This file defines which files should be placed in specific banks
+# 
+# Format: BANK <hex> <filepath> [offset=<hex>] [length=<hex>] [span=yes]
+#
+# Parameters:
+#   <hex>       - Bank number in hexadecimal (00-7F)
+#   <filepath>  - Path to file (relative to this manifest or absolute)
+#   offset=     - Starting offset within the bank (default: 0x0000)
+#   length=     - Number of bytes to read from file (default: entire file)
+#   span=yes    - Allow file to span multiple banks (default: no)
+#
+# Examples:
+
+# Place entire file in bank 10
+BANK 10 music.bin
+
+# Place file in bank 20 starting at offset 0x1000
+BANK 20 graphics.bin offset=0x1000
+
+# Place only first 2048 bytes of file
+BANK 30 data.bin length=0x0800
+
+# Place file in bank 40, allow spanning to next banks if needed
+BANK 40 bigdata.bin span=yes
+
+# Multiple files in same bank (must not overlap!)
+BANK 50 header.bin offset=0x0000 length=0x0100
+BANK 50 payload.bin offset=0x0100
+
+# Using decimal values (without 0x prefix)
+BANK 60 file.bin offset=4096 length=2048
+
+
+
+
