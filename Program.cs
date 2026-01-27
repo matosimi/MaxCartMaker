@@ -629,6 +629,7 @@ class BankManifest
                 continue;
 
             // Parse: BANK <hex> <filepath> [offset=<hex>] [length=<hex>] [span=yes]
+            // Support quoted filenames for paths with spaces: BANK 03 "my file.xex" span=yes
             var parts = trimmed.Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
             
             if (parts.Length < 3)
@@ -641,9 +642,47 @@ class BankManifest
                 throw new Exception($"Expected 'BANK' keyword at line {lineNumber}: {line}");
             }
 
+            string filePath;
+            int nextParamIndex;
+
+            // Check if filename is quoted (for paths with spaces)
+            if (parts[2].StartsWith("\""))
+            {
+                // Collect all parts until we find the closing quote
+                var filePathParts = new List<string>();
+                bool foundClosingQuote = false;
+                
+                for (int i = 2; i < parts.Length; i++)
+                {
+                    filePathParts.Add(parts[i]);
+                    
+                    if (parts[i].EndsWith("\""))
+                    {
+                        foundClosingQuote = true;
+                        nextParamIndex = i + 1;
+                        break;
+                    }
+                }
+                
+                if (!foundClosingQuote)
+                {
+                    throw new Exception($"Unclosed quote in filename at line {lineNumber}: {line}");
+                }
+                
+                // Join the parts and remove the quotes
+                filePath = string.Join(" ", filePathParts).Trim('"');
+                nextParamIndex = 2 + filePathParts.Count;
+            }
+            else
+            {
+                // No quotes, use the part as-is
+                filePath = parts[2];
+                nextParamIndex = 3;
+            }
+
             var entry = new ManifestEntry
             {
-                FilePath = parts[2],
+                FilePath = filePath,
                 Offset = 0,
                 OffsetSpecified = false,
                 Length = null,
@@ -661,7 +700,7 @@ class BankManifest
             }
 
             // Parse optional parameters
-            for (int i = 3; i < parts.Length; i++)
+            for (int i = nextParamIndex; i < parts.Length; i++)
             {
                 var param = parts[i];
                 if (param.StartsWith("offset=", StringComparison.OrdinalIgnoreCase))
